@@ -1,0 +1,41 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets">
+  <link href="#{plugins.requestContextPath}/plugin/ManageMyContractors/ui/mmc.css?v=2.1.0" rel="stylesheet" type="text/css" />
+  <section id="mmc" data-context="#{plugins.requestContextPath}" aria-labelledby="mmc-title">
+    <header class="mmc-top">
+      <div>
+        <span class="mmc-eyebrow">Manager self-service</span>
+        <h1 id="mmc-title">Manage My Contractors</h1>
+        <p>See who is ending soon, extend end dates, turn accounts back on, or end access.</p>
+      </div>
+      <div class="mmc-me"><span id="mmc-avatar" aria-hidden="true">•</span>
+        <div><span class="mmc-caption">Signed in as</span><strong id="mmc-requester">Loading…</strong></div>
+      </div>
+    </header>
+    <div id="mmc-problems" class="mmc-banner is-warn" role="alert" hidden="hidden"></div>
+    <div id="mmc-notice" class="mmc-banner" role="status" aria-live="polite" hidden="hidden"></div>
+    <div class="mmc-layout">
+      <section class="mmc-panel mmc-list" aria-labelledby="mmc-list-title">
+        <div class="mmc-list-head">
+          <h2 id="mmc-list-title">Your people</h2>
+          <span id="mmc-total" class="mmc-count-pill"></span>
+        </div>
+        <div id="mmc-chips" class="mmc-chips" role="toolbar" aria-label="Filter by status"></div>
+        <div class="mmc-search">
+          <label class="mmc-sr" for="mmc-filter">Search people</label>
+          <input type="search" id="mmc-filter" placeholder="Search by name, login or column" />
+        </div>
+        <ul id="mmc-rows" class="mmc-rows" aria-label="People"></ul>
+        <div id="mmc-more-wrap" class="mmc-more" hidden="hidden"><button id="mmc-more" type="button" class="mmc-link"></button></div>
+        <p id="mmc-empty" class="mmc-empty" hidden="hidden"></p>
+      </section>
+      <aside id="mmc-detail" class="mmc-panel mmc-detail" aria-live="polite">
+        <div class="mmc-detail-empty">
+          <span class="mmc-detail-empty-icon" aria-hidden="true"></span>
+          <b>Select a person</b>
+          <span>Their end date, accounts and actions appear here.</span>
+        </div>
+      </aside>
+    </div>
+  </section>
+  <script type="text/javascript" src="#{plugins.requestContextPath}/plugin/ManageMyContractors/ui/mmc.js?v=2.1.0"></script>
+</ui:composition>

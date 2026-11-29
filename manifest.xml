@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE Plugin PUBLIC "sailpoint.dtd" "sailpoint.dtd">
+<Plugin name="ManageMyContractors" displayName="Manage My Contractors" version="2.1.0" minSystemVersion="8.4" certificationLevel="None">
+  <Attributes>
+    <Map>
+      <entry key="minUpgradableVersion" value="2.0"/>
+      <entry key="fullPage"><value><FullPage title="Manage My Contractors"/></value></entry>
+      <entry key="restResources"><value><List><String>org.managemycontractors.iiq.ContractorsResource</String></List></value></entry>
+      <entry key="settings"><value><List>
+        <Setting name="identityTypes" label="Who to list: identity types" dataType="string" defaultValue="contractor" helpText="Comma-separated values of the type attribute below, e.g. contractor, vendor. Case does not matter. Leave empty to list everyone the manager owns."/>
+        <Setting name="identityTypeAttribute" label="Who to list: type attribute" dataType="string" defaultValue="type" helpText="Identity attribute that holds the identity type. Most installs use type."/>
+        <Setting name="ownership" label="Who to list: owner relationship" dataType="string" defaultValue="manager" helpText="manager, administrator or both. Decides whose people a signed-in user sees."/>
+        <Setting name="activeOnly" label="Who to list: active identities only" dataType="boolean" defaultValue="true" helpText="Hide identities that are already inactive."/>
+        <Setting name="extraColumns" label="Extra columns" dataType="string" defaultValue="email:Email" helpText="Comma-separated attribute:Label pairs shown in the list, e.g. email:Email, department:Department."/>
+
+        <Setting name="endDateAttribute" label="End date: identity attribute" dataType="string" defaultValue="endDate" helpText="Identity attribute that stores the end date, e.g. endDate or terminationDate."/>
+        <Setting name="endDateFormat" label="End date: format" dataType="string" defaultValue="MM/dd/yyyy" helpText="How the date is stored. A date pattern such as MM/dd/yyyy, M/d/yyyy, yyyy-MM-dd or dd.MM.yyyy, or one of: date, epochMillis, iso8601."/>
+        <Setting name="timeZone" label="End date: time zone" dataType="string" defaultValue="UTC" helpText="Time zone used to decide what today is, e.g. UTC or America/New_York."/>
+        <Setting name="warnDays" label="End date: ending soon window (days)" dataType="int" defaultValue="30" helpText="People ending within this many days are marked Ending soon."/>
+        <Setting name="maxExtensionDays" label="End date: latest allowed date (days from today)" dataType="int" defaultValue="180" helpText="Managers cannot extend beyond this many days from today."/>
+        <Setting name="extensionOptions" label="End date: quick options" dataType="string" defaultValue="2 weeks=2w, 1 month=1m, 3 months=3m, 6 months=6m" helpText="Comma-separated Label=amount pairs. Amount is a number followed by d (days), w (weeks) or m (months). Options extend from the current end date, or from today if it has passed."/>
+        <Setting name="allowCustomDate" label="End date: allow any date" dataType="boolean" defaultValue="true" helpText="Let managers pick any date up to the latest allowed date. When off, only the quick options can be used."/>
+
+        <Setting name="endDateUpdateMode" label="End date source: update mode" dataType="string" defaultValue="identity" helpText="identity: IdentityIQ is the source; write the identity attribute only. application: also write the date to an account attribute (e.g. SuccessFactors) through the provisioning workflow. workflow: start your own workflow (e.g. to raise an HR ticket)."/>
+        <Setting name="endDateApplication" label="End date source: application" dataType="string" defaultValue="" helpText="For update mode application. Application name whose account attribute holds the end date."/>
+        <Setting name="endDateApplicationAttribute" label="End date source: account attribute" dataType="string" defaultValue="" helpText="For update mode application. Account attribute to set on that application."/>
+        <Setting name="endDateApplicationFormat" label="End date source: account date format" dataType="string" defaultValue="" helpText="For update mode application. Format for the account attribute. Leave empty to use the identity format."/>
+        <Setting name="endDateWorkflow" label="End date source: workflow name" dataType="string" defaultValue="" helpText="For update mode workflow. Receives identityName, requester, endDate (yyyy-MM-dd), endDateFormatted and previousEndDate."/>
+        <Setting name="updateIdentityImmediately" label="End date source: also update the identity now" dataType="boolean" defaultValue="true" helpText="For modes application and workflow. Write the new date to the identity attribute immediately, so it shows straight away. The next aggregation from the source will confirm it."/>
+
+        <Setting name="enableAccounts" label="Accounts: allow re-enabling" dataType="boolean" defaultValue="true" helpText="Show a person's accounts and let the manager re-enable disabled ones. Only allowed when the end date is in the future."/>
+        <Setting name="enableApplications" label="Accounts: applications that can be re-enabled" dataType="string" defaultValue="" helpText="Comma-separated application names. Leave empty to allow all."/>
+        <Setting name="provisioningWorkflow" label="Accounts: provisioning workflow" dataType="string" defaultValue="LCM Provisioning" helpText="Workflow used to re-enable accounts, disable accounts and update application end dates. The out-of-the-box LCM Provisioning workflow records a tracked, audited access request."/>
+        <Setting name="approvalScheme" label="Accounts: approval scheme" dataType="string" defaultValue="none" helpText="Passed to the provisioning workflow, e.g. none, manager, owner."/>
+        <Setting name="notificationScheme" label="Accounts: notification scheme" dataType="string" defaultValue="none" helpText="Passed to the provisioning workflow, e.g. none, user, requester."/>
+
+        <Setting name="disableEnabled" label="Disable: allow managers to disable" dataType="boolean" defaultValue="true" helpText="Show the Disable button."/>
+        <Setting name="disableRequireReason" label="Disable: require a reason" dataType="boolean" defaultValue="true" helpText="Managers must enter a reason before disabling."/>
+        <Setting name="disableWorkflow" label="Disable: workflow name" dataType="string" defaultValue="" helpText="Your leaver or disable workflow. Receives identityName, requester, reason and endDate. Leave empty to disable all of the person's enabled accounts through the provisioning workflow."/>
+        <Setting name="disableSetsEndDateToday" label="Disable: set end date to today" dataType="boolean" defaultValue="true" helpText="Also write today's date to the end date attribute."/>
+      </List></value></entry>
+    </Map>
+  </Attributes>
+</Plugin>
