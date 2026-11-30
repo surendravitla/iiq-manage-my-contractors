@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE QuickLink PUBLIC "sailpoint.dtd" "sailpoint.dtd">
-<!-- Menu entry for the Manage My Contractors plugin, under Manage Identity, for the out-of-the-box Manager population. -->
+<!-- QuickLink only. Attach it to a population under Gear > Global Settings > Quicklink Populations. -->
 <QuickLink name="Manage My Contractors" messageKey="Manage My Contractors" category="Manage"
            cssClass="quicklink-edit-identity" action="external">
   <Attributes>
@@ -8,9 +8,4 @@
       <entry key="url" value="plugins/pluginPage.jsf?pn=ManageMyContractors"/>
     </Map>
   </Attributes>
-  <QuickLinkOptions allowSelf="true">
-    <DynamicScopeRef>
-      <Reference class="sailpoint.object.DynamicScope" name="Manager"/>
-    </DynamicScopeRef>
-  </QuickLinkOptions>
 </QuickLink>

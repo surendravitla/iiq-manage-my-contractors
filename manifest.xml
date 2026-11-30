@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE Plugin PUBLIC "sailpoint.dtd" "sailpoint.dtd">
-<Plugin name="ManageMyContractors" displayName="Manage My Contractors" version="2.1.0" minSystemVersion="8.4" certificationLevel="None">
+<Plugin name="ManageMyContractors" displayName="Manage My Contractors" version="2.1.1" minSystemVersion="8.4" certificationLevel="None">
   <Attributes>
     <Map>
       <entry key="minUpgradableVersion" value="2.0"/>

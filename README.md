@@ -1,6 +1,6 @@
-# Manage My Contractors 2.1.0 for IdentityIQ 8.4+
+# Manage My Contractors 2.1.1 for IdentityIQ 8.4+
 
-**Download:** [IIQ-Manage-My-Contractors-2.1.0.zip](releases/IIQ-Manage-My-Contractors-2.1.0.zip). Upload it in IdentityIQ under **Gear → Plugins → New**.
+**Download:** [IIQ-Manage-My-Contractors-2.1.1.zip](releases/IIQ-Manage-My-Contractors-2.1.1.zip). Upload it in IdentityIQ under **Gear → Plugins → New**.
 
 ## Screenshots
 
@@ -27,14 +27,14 @@ Open **Preview.html** in a browser to try the screens offline with sample data.
 ## Install
 
 1. **Check compatibility (recommended).** With JDK 11 or later, run this on a copy of your server's libraries:
-   `java support/VerifyIiq.java IIQ-Manage-My-Contractors-2.1.0.zip /path/to/identityiq/WEB-INF/lib`
+   `java support/VerifyIiq.java IIQ-Manage-My-Contractors-2.1.1.zip /path/to/identityiq/WEB-INF/lib`
    It confirms that every IdentityIQ class and method the plugin uses exists in your version. It changes nothing.
 2. **Upload the plugin.** Go to **Gear → Plugins → New** and upload the ZIP.
 3. **Configure it.** Go to **Gear → Plugins → Manage My Contractors → Configure**. At minimum, set:
    - **Who to list: identity types**, e.g. `contractor`.
    - **End date: identity attribute**, e.g. `endDate`.
    - **End date: format**: for example `12/27/2026` is `MM/dd/yyyy`. Dates such as `1/5/2026` are also read with that setting.
-4. **Menu link: automatic.** The plugin imports its QuickLink, **Manage My Contractors**, when it is installed or upgraded. It appears under **Manage Identity** for the out-of-the-box **Manager** population. Sign out and back in to see it. Uninstalling the plugin leaves the QuickLink behind; delete it in the Debug page if needed.
+4. **Add the menu link.** The plugin imports its QuickLink, **Manage My Contractors**, on first install. Then go to **Gear → Global Settings → Quicklink Populations**, open **Manager** (or the population your users belong to), tick **Manage My Contractors**, click **Configure** and choose **For Self**, then **Save**. Sign out and back in to see it. The QuickLink deliberately carries no population settings, so installing or upgrading the plugin never writes Quicklink Population entries itself. Re-importing QuickLinks with population settings can leave broken entries that stop every QuickLink from working.
 
 If a setting is wrong (for example, a workflow name that doesn't exist), the page shows a yellow banner listing what to fix.
 
