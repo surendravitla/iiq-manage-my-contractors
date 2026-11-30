@@ -2,6 +2,18 @@
 
 **Download:** [IIQ-Manage-My-Contractors-2.1.0.zip](releases/IIQ-Manage-My-Contractors-2.1.0.zip). Upload it in IdentityIQ under **Gear → Plugins → New**.
 
+## Screenshots
+
+**Extend an end date**
+
+![Extend an end date](assets/images/mmc-extend.png)
+
+**Re-enable disabled accounts**
+
+![Re-enable disabled accounts](assets/images/mmc-accounts.png)
+
+Open `Preview.html` in a browser to try the screens with sample data.
+
 A self-service page where managers can:
 - see the contractors (or any identity type) they own,
 - extend end dates,
@@ -70,6 +82,20 @@ The old edit-details and reassign-manager features are gone. Manager changes now
 
 The source is in `development/src`. Run `development/build.sh /path/to/identityiq/WEB-INF`, then re-zip the folder.
 
+## Contributing
+
+Contributions are welcome. If you have a suggestion that would make this better, fork the repo and create a pull request, or open an issue with the tag `enhancement`.
+
+1. Fork the project
+2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Open a pull request
+
 ## License
 
-MIT. See [LICENSE](LICENSE).
+Distributed under the MIT License. See `LICENSE.txt` for more information.
+
+## Discuss
+
+[Click here](https://developer.sailpoint.com/discuss/c/colab/colab-iiq-plugins/62) to discuss this plugin with other users in the SailPoint Developer Community.
