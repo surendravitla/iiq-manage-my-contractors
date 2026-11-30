@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE Plugin PUBLIC "sailpoint.dtd" "sailpoint.dtd">
-<Plugin name="ManageMyContractors" displayName="Manage My Contractors" version="2.1.1" minSystemVersion="8.4" certificationLevel="None">
+<Plugin name="ManageMyContractors" displayName="Manage My Contractors" version="2.2.0" minSystemVersion="8.4" certificationLevel="None">
   <Attributes>
     <Map>
       <entry key="minUpgradableVersion" value="2.0"/>
@@ -28,6 +28,8 @@
         <Setting name="endDateWorkflow" label="End date source: workflow name" dataType="string" defaultValue="" helpText="For update mode workflow. Receives identityName, requester, endDate (yyyy-MM-dd), endDateFormatted and previousEndDate."/>
         <Setting name="updateIdentityImmediately" label="End date source: also update the identity now" dataType="boolean" defaultValue="true" helpText="For modes application and workflow. Write the new date to the identity attribute immediately, so it shows straight away. The next aggregation from the source will confirm it."/>
 
+        <Setting name="syncToApplications" label="End date source: sync to applications" dataType="boolean" defaultValue="false" helpText="After the identity's end date is updated (extend, or disable with end date set to today), refresh that person with only Synchronize attributes on, so IdentityIQ pushes the new date to the targets set on the end date identity attribute in Identity Mappings (for example SuccessFactors or Active Directory). Attribute promotion stays off so the old date is not read back. Only accounts the person already has are updated. If update mode is application and a target points to that same application, the date is sent there twice; use one or the other."/>
+        <Setting name="markNeedsRefresh" label="End date source: mark for refresh" dataType="boolean" defaultValue="true" helpText="Sets needsRefresh on the person after their end date changes (again after the sync, which clears it), so your regular Identity Refresh task that only processes identities needing refresh picks them up."/>
         <Setting name="enableAccounts" label="Accounts: allow re-enabling" dataType="boolean" defaultValue="true" helpText="Show a person's accounts and let the manager re-enable disabled ones. Only allowed when the end date is in the future."/>
         <Setting name="enableApplications" label="Accounts: applications that can be re-enabled" dataType="string" defaultValue="" helpText="Comma-separated application names. Leave empty to allow all."/>
         <Setting name="provisioningWorkflow" label="Accounts: provisioning workflow" dataType="string" defaultValue="LCM Provisioning" helpText="Workflow used to re-enable accounts, disable accounts and update application end dates. The out-of-the-box LCM Provisioning workflow records a tracked, audited access request."/>

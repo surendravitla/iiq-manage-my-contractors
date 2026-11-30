@@ -1,6 +1,6 @@
-# Manage My Contractors 2.1.1 for IdentityIQ 8.4+
+# Manage My Contractors 2.2.0 for IdentityIQ 8.4+
 
-**Download:** [IIQ-Manage-My-Contractors-2.1.1.zip](releases/IIQ-Manage-My-Contractors-2.1.1.zip). Upload it in IdentityIQ under **Gear → Plugins → New**.
+**Download:** [IIQ-Manage-My-Contractors-2.2.0.zip](releases/IIQ-Manage-My-Contractors-2.2.0.zip). Upload it in IdentityIQ under **Gear → Plugins → New**.
 
 ## Screenshots
 
@@ -27,7 +27,7 @@ Open **Preview.html** in a browser to try the screens offline with sample data.
 ## Install
 
 1. **Check compatibility (recommended).** With JDK 11 or later, run this on a copy of your server's libraries:
-   `java support/VerifyIiq.java IIQ-Manage-My-Contractors-2.1.1.zip /path/to/identityiq/WEB-INF/lib`
+   `java support/VerifyIiq.java IIQ-Manage-My-Contractors-2.2.0.zip /path/to/identityiq/WEB-INF/lib`
    It confirms that every IdentityIQ class and method the plugin uses exists in your version. It changes nothing.
 2. **Upload the plugin.** Go to **Gear → Plugins → New** and upload the ZIP.
 3. **Configure it.** Go to **Gear → Plugins → Manage My Contractors → Configure**. At minimum, set:
@@ -37,6 +37,8 @@ Open **Preview.html** in a browser to try the screens offline with sample data.
 4. **Add the menu link.** The plugin imports its QuickLink, **Manage My Contractors**, on first install. Then go to **Gear → Global Settings → Quicklink Populations**, open **Manager** (or the population your users belong to), tick **Manage My Contractors**, click **Configure** and choose **For Self**, then **Save**. Sign out and back in to see it. The QuickLink deliberately carries no population settings, so installing or upgrading the plugin never writes Quicklink Population entries itself. Re-importing QuickLinks with population settings can leave broken entries that stop every QuickLink from working.
 
 If a setting is wrong (for example, a workflow name that doesn't exist), the page shows a yellow banner listing what to fix.
+
+**Upgrading from an earlier version:** IdentityIQ leaves settings added in a new version empty, and an empty checkbox reads as off. After upgrading, open **Configure** and check the newer settings, in particular *sync to applications* and *mark for refresh*.
 
 ## What managers can do
 
@@ -55,6 +57,12 @@ Select a person to open their panel. **Extend** and **Accounts** are tabs, and *
 | `identity` (default) | IdentityIQ is the source of the end date | Writes the identity attribute. |
 | `application` | The date comes from a connected source that accepts updates, e.g. SuccessFactors | Sets the configured account attribute through the provisioning workflow. Also updates the identity immediately if **also update the identity now** is on. |
 | `workflow` | The source is read-only or needs a ticket (e.g. HR must approve) | Starts your workflow with `identityName`, `requester`, `endDate` (yyyy-MM-dd), `endDateFormatted` and `previousEndDate`. |
+
+**Why this matters.** If the end date comes from SuccessFactors, Workday or another source, the next aggregation reads the date from that source again. A date changed only in IdentityIQ goes back to the old one. Use `application` or `workflow` mode, or attribute sync below, so the source holds the new date too.
+
+**Sync to applications** (`syncToApplications`, off by default). Whenever the identity's end date is updated (an extension, or a disable that sets the end date to today), the plugin refreshes that person with only *Synchronize attributes* on. IdentityIQ then pushes the new date to every target configured on the end date attribute in **Identity Mappings**, for example the SuccessFactors end date field or `accountExpires` in Active Directory. Attribute promotion stays off for this refresh, so it cannot read the old date back. Only accounts the person already has are updated. It works with `identity` mode, and with `application` mode when *also update the identity now* is on. Don't point a target at the same application that `application` mode already updates, or the date is sent twice.
+
+**Mark for refresh** (`markNeedsRefresh`, on by default). Sets `needsRefresh` after the end date changes, and again after the sync, which clears it. Your regular Identity Refresh task that only processes identities needing refresh then still picks the person up.
 
 ## Audit events
 

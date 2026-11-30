@@ -98,6 +98,9 @@ public class ContractorsResource extends BasePluginResource {
             else if (getContext().getObjectByName(Application.class, str("endDateApplication", "")) == null) p.add("End date application '" + str("endDateApplication", "") + "' was not found.");
             if (str("endDateApplicationAttribute", "").isEmpty()) p.add("End date update mode is 'application' but no application attribute is set.");
         }
+        if (flag("syncToApplications")) {
+            try { Class.forName("sailpoint.api.Identitizer"); } catch (Throwable e) { p.add("Sync to applications is on, but this IdentityIQ has no refresh API the plugin can use."); }
+        }
         if (m.equals("workflow")) checkWorkflow(p, str("endDateWorkflow", ""), "End date workflow");
         if (flag("enableAccounts") || m.equals("application") || (flag("disableEnabled") && str("disableWorkflow", "").isEmpty())) {
             checkWorkflow(p, provisioningWorkflow(), "Provisioning workflow");
@@ -432,14 +435,17 @@ public class ContractorsResource extends BasePluginResource {
             vars.put("previousEndDate", current == null ? null : current.toString());
             launch(str("endDateWorkflow", ""), DISPLAY + " - Extend end date for " + p.getName(), vars);
         }
+        String synced = "";
         if (updateIdentity) {
             p.setAttribute(endAttribute(), codec.write(chosen));
+            if (flag("markNeedsRefresh")) p.setNeedsRefresh(true);
             getContext().saveObject(p);
             getContext().commitTransaction();
+            synced = afterIdentityUpdate(p);
         }
         audit(me, p, "Extend End Date", current == null ? "" : current.toString(), chosen.toString(), m);
         String where = m.equals("identity") ? "" : m.equals("application") ? " The change was sent to " + str("endDateApplication", "") + "." : " Your organisation's end date workflow was started.";
-        return ok(p.getDisplayableName() + "'s end date is now " + chosen.format(java.time.format.DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.ENGLISH)) + "." + where);
+        return ok(p.getDisplayableName() + "'s end date is now " + chosen.format(java.time.format.DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.ENGLISH)) + "." + where + synced);
     }
 
     @POST @Path("enable") @Consumes("application/json") @AllowAll
@@ -506,13 +512,72 @@ public class ContractorsResource extends BasePluginResource {
             }
             if (count > 0) provision(me, p, plan, "Disable accounts");
         }
+        String synced = "";
         if (flag("disableSetsEndDateToday")) {
             p.setAttribute(endAttribute(), codec.write(codec.today()));
+            if (flag("markNeedsRefresh")) p.setNeedsRefresh(true);
             getContext().saveObject(p);
             getContext().commitTransaction();
+            synced = afterIdentityUpdate(p);
         }
         audit(me, p, "Disable", reason, workflow.isEmpty() ? provisioningWorkflow() : workflow, null);
-        return ok(p.getDisplayableName() + " is being disabled." + (workflow.isEmpty() ? " Track it in Access Requests." : ""));
+        return ok(p.getDisplayableName() + " is being disabled." + (workflow.isEmpty() ? " Track it in Access Requests." : "") + synced);
+    }
+
+    // ------------------------------------------------------------------ sync to applications
+
+    /** Runs attribute sync when it is turned on; returns a sentence for the result message. */
+    private String afterIdentityUpdate(Identity p) {
+        if (!flag("syncToApplications")) return "";
+        stage = "synchronizing " + p.getName() + " to applications";
+        String err = synchronize(getContext(), p, flag("markNeedsRefresh"));
+        return err == null ? " Applications with an end date target were updated."
+                           : " The end date was saved, but syncing it to applications failed: " + err;
+    }
+
+    private Object identitizer;
+
+    /**
+     * Runs an Identity Refresh for one person with only "Synchronize attributes" on, so IdentityIQ pushes the
+     * new end date to the targets configured on the end date identity attribute (Identity Mappings), for
+     * example the source system or Active Directory. Attribute promotion stays off, otherwise the refresh
+     * would read the old date back from the source. Called by reflection so the plugin still loads where the
+     * refresh API differs; returns null or an error.
+     */
+    private String synchronize(SailPointContext ctx, Identity person, boolean markRefresh) {
+        try {
+            if (identitizer == null) {
+                Class<?> type = Class.forName("sailpoint.api.Identitizer");
+                @SuppressWarnings("unchecked")
+                Map<String,Object> args = (Map<String,Object>) Class.forName("sailpoint.object.Attributes").getConstructor().newInstance();
+                args.put("synchronizeAttributes", Boolean.TRUE);
+                args.put("promoteAttributes", Boolean.FALSE);
+                args.put("noManagerCorrelation", Boolean.TRUE);
+                args.put("correlateEntitlements", Boolean.FALSE);
+                args.put("provision", Boolean.FALSE);
+                Object made = null;
+                for (java.lang.reflect.Constructor<?> k : type.getConstructors()) {
+                    Class<?>[] pt = k.getParameterTypes();
+                    if (pt.length == 2 && pt[0].isInstance(ctx) && pt[1].isInstance(args)) { made = k.newInstance(ctx, args); break; }
+                }
+                if (made == null) return "this IdentityIQ version has no supported refresh API";
+                try { type.getMethod("prepare").invoke(made); } catch (NoSuchMethodException ignored) { /* older versions */ }
+                identitizer = made;
+            }
+            identitizer.getClass().getMethod("refresh", Identity.class).invoke(identitizer, person);
+            ctx.commitTransaction();
+            // The refresh clears needsRefresh; set it again so the regular refresh task still processes this person.
+            if (markRefresh) {
+                Identity again = ctx.getObjectById(Identity.class, person.getId());
+                if (again != null) { again.setNeedsRefresh(true); ctx.saveObject(again); ctx.commitTransaction(); }
+            }
+            return null;
+        } catch (Throwable e) {
+            Throwable root = e instanceof java.lang.reflect.InvocationTargetException && e.getCause() != null ? e.getCause() : e;
+            ERRLOG.log(java.util.logging.Level.SEVERE, getPluginName() + ": syncing " + person.getName() + " to applications failed", root);
+            try { ((Object) ctx).getClass().getMethod("rollbackTransaction").invoke(ctx); } catch (Throwable ignored) { /* nothing to roll back */ }
+            return root.getClass().getSimpleName() + (root.getMessage() == null ? "" : " - " + root.getMessage());
+        }
     }
 
     // ------------------------------------------------------------------ error handling
